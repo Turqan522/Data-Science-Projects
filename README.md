@@ -1,5 +1,22 @@
 # Applied data science · five model evaluations
 
+[**Live demo · Forecasting passenger demand ↗**](https://turqan-data-lab.vercel.app/#transit)　·　[Full screenshot](demo.jpg)
+
+**Business problem** · A dispatcher needs to decide whether a more complex forecast justifies the cost of maintaining live inputs.
+
+**My contribution** · I organized the SmartFlow forecasting prototype around time-ordered comparisons and peak-hour errors. The original competition project inspired this simulated evaluation. The implementation and documentation were developed with AI assistance.
+
+**System architecture** · Seeded hourly route → lag validation → expanding training weeks → held-out forecasts → peak and overall MAE.
+
+<details>
+<summary>Demo screenshot, scope and next steps</summary>
+
+![Forecasting passenger demand interactive demonstration](demo.jpg)
+
+Compare the three methods below. Introduce missing sensor readings and public holidays in a separate robustness study.
+
+</details>
+
 **Start with [SmartFlow](#smartflow).** Switching the comparison from yesterday to last week cuts the apparent advantage of the forecasting model from 55% to 19%. The choice of baseline matters.
 
 ![Simulated Baku housing and transit experiments](report.svg)
@@ -7,6 +24,10 @@
 [Evaluation code](benchmark.py) · [Result tables](results) · [Six automated checks](test_cases.py) · [PyCharm notebook](practice.ipynb) · [Handwritten digit study](https://github.com/Turqan522/MachineLearning)
 
 Housing, music and transit use seeded simulations. Sentiment and retrieval use small handwritten examples. Results measure behavior under these assumptions. They cannot establish performance on actual Baku routes, listings or Spotify listeners.
+
+## Real listings · Baku
+
+[End-to-end housing study](https://github.com/Turqan522/Baku-Real-Estate-Intelligence) · [Live estimator](https://turqan-data-lab.vercel.app/#baku) · Separate from the simulations below. The real-data project covers 18,332 historical listings, six tuning runs, SHAP explanations and a FastAPI service.
 
 ## SmartFlow
 
@@ -87,3 +108,4 @@ The benchmark writes five CSVs. The chart uses the final two-day preview from th
 | `python ask_pdf.py notes.pdf` | Searchable PDF. Enter a blank question to exit. Add `--model MODEL_NAME` for a locally installed Ollama model. |
 
 The [original Python practice notebook](practice.ipynb) covers broadcasting, indexing and charting with Azerbaijani notes.
+
