@@ -1,5 +1,7 @@
 # Data science projects
 
+[**Open the Python practice notebook**](practice.ipynb) · Explore NumPy broadcasting, pandas indexing and four Matplotlib charts with Azerbaijani explanations. Outputs are saved in the notebook. To rerun it, open it in Jupyter with the dependencies below.
+
 Five runnable experiments from Baku housing to Azerbaijani document search. The first three use **synthetic data** by default. The scores below describe these examples only. No live listings, Spotify histories or transit records are included.
 
 ![Synthetic housing prices by area and two days of passenger forecasts](report.svg)
