@@ -1,55 +1,89 @@
-# Data science projects
+# Applied data science · five model evaluations
 
-[**Open the Python practice notebook**](practice.ipynb) · Explore NumPy broadcasting, pandas indexing and four Matplotlib charts with Azerbaijani explanations. Outputs are saved in the notebook. To rerun it, open it in Jupyter with the dependencies below.
+**Start with [SmartFlow](#smartflow).** Switching the comparison from yesterday to last week cuts the apparent advantage of the forecasting model from 55% to 19%. The choice of baseline matters.
 
-Five runnable experiments from Baku housing to Azerbaijani document search. The first three use **synthetic data** by default. The scores below describe these examples only. No live listings, Spotify histories or transit records are included.
+![Simulated Baku housing and transit experiments](report.svg)
 
-![Synthetic housing prices by area and two days of passenger forecasts](report.svg)
+[Evaluation code](benchmark.py) · [Result tables](results) · [Six automated checks](test_cases.py) · [PyCharm notebook](practice.ipynb) · [Handwritten digit study](https://github.com/Turqan522/MachineLearning)
 
-## Quick start
-
-Use Python 3.11 or 3.12 in a fresh virtual environment. Run from this directory.
-
-```sh
-python -m pip install -r requirements.txt
-python explore.py
-python housing.py
-python music.py
-python smartflow.py
-python sentiment.py "Məhsul əladır"
-```
-
-[Regenerate the charts](explore.py) · [PDF questions](#pdf-questions) · [Profile](https://github.com/Turqan522)
-
-## Baku housing
-
-[Run the regression](housing.py) on 600 simulated listings or use `python housing.py listings.csv` with columns `area_m2,metro_min,district,price_azn`. Metro time means walking minutes. The script reports district counts and median prices on training rows.
-
-| Test MAE on simulated listings | AZN |
-| --- | ---: |
-| Training median | 53,158 |
-| Ridge with district, area and walking time | 9,610 |
-
-Area drives most of the variation by design. The generator uses a linear price formula, which favors Ridge. For real listings, group repeated properties before splitting and validate on later dates.
-
-## Spotify-style recommendations
-
-[Compare two pipelines](music.py) with `python music.py tracks.csv`. Provide numeric `energy,valence,danceability,acousticness` and a binary `liked` label for one listener. Row indices identify tracks. The demo needs no API key.
-
-On the generated test split, logistic regression scored **0.941 ROC AUC** with standardized inputs and **0.934** after PCA retained 95% of variance. Both ranked ten liked tracks in the first ten positions. PCA can discard predictive information even when it preserves most of the variation. Try a chronological split for real listening histories.
+Housing, music and transit use seeded simulations. Sentiment and retrieval use small handwritten examples. Results measure behavior under these assumptions. They cannot establish performance on actual Baku routes, listings or Spotify listeners.
 
 ## SmartFlow
 
-[Forecast passenger counts](smartflow.py) for one simulated route. This small experiment illustrates the forecasting idea behind SmartFlow AI. The final seven days are held out. Each prediction uses the hour, weekday, previous observed hour and same hour yesterday.
+**Question** · Does a random forest improve one-hour passenger forecasts over a weekly timetable?
 
-The random forest missed by **7.08 passengers per hour** on average, compared with **14.95** for yesterday's count. Each hour uses freshly observed counts, so this measures one-hour forecasts. Weekday and rush-hour effects are built into the simulator.
+[Model](smartflow.py) · [All four evaluation weeks](results/transit.csv)
+
+| Prediction rule | MAE, passengers | Rush-hour MAE |
+| --- | ---: | ---: |
+| Same hour yesterday | 14.39 | 16.12 |
+| Same hour last week | 8.08 | 11.69 |
+| Random forest | **6.54** | **10.06** |
+
+Train on the first four weeks of an eight-week route, predict the next week one hour at a time and expand the training window each week. The forest uses weekday, hour and observed counts one and 24 hours earlier. It is refit weekly. During evaluation the previous actual count is available for every prediction. This design needs timely sensor data.
+
+The forest wins all four weeks, but peak error is still about 54% above its overall MAE. Before using this for dispatch, measure missed overloads against actual vehicle capacity and test holidays, service changes and delayed readings. The simulator builds in weekday effects and fixed peaks at 08, 09, 17 and 18.
+
+## Baku housing
+
+[Regression pipeline](housing.py) · [Out-of-fold errors by district](results/prices.csv)
+
+Each of 600 synthetic listings is held out once across five shuffled folds. The median and preprocessing are fitted only on training rows. Error is measured in AZN.
+
+| District | Listings | Median baseline MAE | Ridge MAE | Ridge 90th percentile absolute error |
+| --- | ---: | ---: | ---: | ---: |
+| Nəsimi | 210 | 60,264 | 10,855 | 23,575 |
+| Xətai | 188 | 59,427 | 11,039 | 22,548 |
+| Yasamal | 202 | 55,071 | 9,390 | 18,528 |
+
+Xətai has the highest average error, while Nəsimi has the largest tail error. A linear price formula favors Ridge. A real evaluation needs property identifiers to keep repeat listings together and dates to hold out future sales.
+
+## Music ranking
+
+[Classifier](music.py) · [Paired fold scores](results/tracks.csv)
+
+For a simulated listener, both pipelines standardize four features and fit logistic regression. One adds PCA retaining 95% of variance within each training fold. The raw features win every fold on ROC AUC, averaging **0.9118** versus **0.9076**. Both have perfect precision at ten on these generated examples. That metric cannot distinguish the two here. Keep the simpler pipeline and test with chronological listening data before personalizing recommendations.
 
 ## Azerbaijani sentiment
 
-[Inspect the 16 handwritten examples](sentiment.py). Character n-grams let the classifier share evidence across word endings. Try contrasting “Xidmət əladır” and “Sifariş gecikdi”. The model returns *naməlum* when it recognizes no features. Negation, sarcasm and unseen expressions can fool it. These checks do not establish real-world accuracy.
+[Character n-gram model](sentiment.py) · [All 12 review predictions](results/reviews.csv)
+
+The classifier trains on 16 phrases. It gets 9 of 12 diagnostic cases right, with macro F1 of 0.748. These examples deliberately share vocabulary with training phrases. They probe behavior rather than estimate population accuracy.
+
+| Review | Expected | Predicted |
+| --- | --- | --- |
+| Yaxşı deyil | Negative | Positive |
+| Pis deyil | Positive | Negative |
+| Sifariş vaxtında gəldi | Positive | Negative |
+
+Both negations reverse the intended meaning. The next comparison should add word bigrams and evaluate on fresh reviews grouped by author. The model abstains when it recognizes no features.
 
 ## PDF questions
 
-[Open the Q&A script](ask_pdf.py). Run `python ask_pdf.py notes.pdf`, type a question and press Enter. A blank question exits. The default mode retrieves up to three overlapping passages with page numbers using character TF-IDF. Scanned documents need OCR first.
+[Local retrieval](ask_pdf.py) · [Queries and page labels](results/documents.csv)
 
-For optional generation, run Ollama locally with a downloaded model and pass its name via `python ask_pdf.py notes.pdf --model MODEL_NAME`. This sends the question and selected text to the local server. Check answers against the printed excerpts. The retrieval path was tested with a two-page PDF. The optional model integration has not been tested with a running model.
+TF-IDF retrieves up to three overlapping passages of 150 words with page references. On four handwritten pages it finds the right first page for 4 of 5 answerable queries. It abstains on only 1 of 2 unanswerable questions. Asking about a library parking fee retrieves the library schedule because of word overlap. Treat retrieved text as evidence to inspect.
+
+The benchmark evaluates retrieval. A separate test generates a two-page PDF in memory to check page numbering. Scans require OCR. Optional Ollama generation is unverified and may produce unsupported claims.
+
+## Reproduce
+
+Use Python 3.12 in a clean virtual environment. No credentials or external datasets are required for the benchmark.
+
+```sh
+python -m pip install -r requirements.txt
+python -m unittest -v
+python benchmark.py
+python explore.py
+```
+
+The benchmark writes five CSVs. The chart uses the final two-day preview from the last test week and all simulated listings. For a single split, run individual scripts. Results can differ from the cross-validation tables.
+
+| Try your own inputs | Required fields |
+| --- | --- |
+| `python housing.py listings.csv` | area_m2, metro_min (walking time), district, price_azn |
+| `python music.py tracks.csv` | energy, valence, danceability, acousticness, liked (0 or 1), both classes represented |
+| `python sentiment.py "Xidmət əladır"` | One quoted review |
+| `python ask_pdf.py notes.pdf` | Searchable PDF. Enter a blank question to exit. Add `--model MODEL_NAME` for a locally installed Ollama model. |
+
+The [original Python practice notebook](practice.ipynb) covers broadcasting, indexing and charting with Azerbaijani notes.

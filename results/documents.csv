@@ -1,0 +1,8 @@
+query,expected,first,correct
+Where are bicycles available?,2,2,True
+When does the reading room close?,3,3,True
+How long can I borrow books?,1,1,True
+How do I return a laptop?,4,4,True
+Where do I take my computer back?,4,2,False
+Astronomy,0,0,True
+What is the library parking fee?,0,3,False

@@ -1,0 +1,13 @@
+review,expected,prediction,correct
+Xidmət əladır,müsbət,müsbət,True
+Sifariş gecikdi,mənfi,mənfi,True
+Keyfiyyəti bəyəndim,müsbət,müsbət,True
+Məhsulu bəyənmədim,mənfi,mənfi,True
+Yaxşı deyil,mənfi,müsbət,False
+Pis deyil,müsbət,mənfi,False
+Çatdırılma çox sürətli idi,müsbət,müsbət,True
+Çox narazı qaldım,mənfi,mənfi,True
+Sifariş vaxtında gəldi,müsbət,mənfi,False
+Bir də almaram,mənfi,mənfi,True
+MƏHSUL YAXŞIDIR,müsbət,müsbət,True
+XİDMƏT PİSDİR,mənfi,mənfi,True

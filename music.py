@@ -20,12 +20,17 @@ def simulate():
     return df
 
 
+def classifier(pca):
+    step = PCA(.95) if pca else 'passthrough'
+    return make_pipeline(StandardScaler(), step, LogisticRegression())
+
+
 def rank(df):
     cols = ['energy', 'valence', 'danceability', 'acousticness']
     df = df[cols + ['liked']].dropna().drop_duplicates(subset=cols)
     train, test = train_test_split(df, test_size=.25, stratify=df.liked, random_state=42)
-    for name, step in [('Raw', 'passthrough'), ('PCA', PCA(.95))]:
-        model = make_pipeline(StandardScaler(), step, LogisticRegression())
+    for name in ['Raw', 'PCA']:
+        model = classifier(name == 'PCA')
         model.fit(train[cols], train.liked)
         p = model.predict_proba(test[cols])[:, 1]
         top = np.argsort(-p)[:10]
